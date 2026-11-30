@@ -2,6 +2,9 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 using LUC.StudentPortal.Data;
 using LUC.StudentPortal.Services;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace LUC.StudentPortal.Models;
 
@@ -77,6 +80,30 @@ public class RegistrationFormViewModel : IValidatableObject
     [Display(Name = "I confirm the details above are correct and I agree to LUC processing them for my registration.")]
     public bool ConsentGiven { get; set; }
 
+        // Display-only: filled by the controller, never accepted from the browser.
+    [BindNever, ValidateNever]
+    public string Email { get; set; } = string.Empty;
+
+    [BindNever, ValidateNever]
+    public string AcademicYear { get; set; } = string.Empty;
+
+    [BindNever, ValidateNever]
+    public List<SelectListItem> Programmes { get; set; } = new();
+
+    [BindNever, ValidateNever]
+    public List<SelectListItem> Countries { get; set; } = new();
+
+    [BindNever, ValidateNever]
+    public List<SelectListItem> Genders { get; set; } = new();
+
+    [BindNever, ValidateNever]
+    public List<SelectListItem> DocumentTypes { get; set; } = new();
+
+    [BindNever, ValidateNever]
+    public List<SelectListItem> Intakes { get; set; } = new();
+
+    [BindNever, ValidateNever]
+    public List<SelectListItem> StudyModes { get; set; } = new();
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (DateOfBirth is { } dob)

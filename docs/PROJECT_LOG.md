@@ -150,3 +150,14 @@ Miilestone 4:
 - The existence of programme and country codes is checked in the service (Step 3), because that check is asynchronous and dropdown values can be forged.
 - RegistrationEnums.cs: added [Display] names. The DocumentType property avoids the name IdDocumentType to keep the compiler unambiguous.
 - Open issues: BC currently holds only country KEN (add the others before the real sync in Milestone 6). BC license date filter only allows months 11, 12, 01, 02, so test dates of birth must fall in those months when syncing.
+
+## Milestone 5 progress (Step 3)
+
+- Plan adjustment: Step 4 builds the form page and a basic status page (the form redirects to it); Step 5 adds registration history, the menu link and polish.
+- Added Services/RegistrationResult (Success, Already, Failed factories), IRegistrationService and RegistrationService. SubmitAsync order: already submitted for this account, academic year configured, input sanity, programme and country codes against the lookups, duplicate identity document across accounts, then build and save the RegistrationSubmission (phone normalised, ID upper-cased, consent time, academic year from configuration, email from the account).
+- The service takes the form view model as input (accepted shortcut; introduce a request class if a second front end appears). It logs the submission and user IDs only, never the ID number, phone or name.
+- Double-click defence: a DbUpdateException is treated as already submitted if the account now has a submission (unique index on UserId is the final guard); otherwise it is rethrown.
+- RegistrationFormViewModel gained display-only properties (Email, AcademicYear, SelectList lists) marked [BindNever, ValidateNever]. Added Models/RegistrationStatusViewModel, which excludes the ID number, phone and technical error text.
+- Added RegistrationController ([Authorize(Roles = Student)]): Create (GET/POST, post-redirect-get with TempData) and Status. The user ID comes from the login cookie, never the form.
+- Registered IRegistrationService in Program.cs.
+- Open issue: add a unique index on (IdDocumentType, IdNumber) in the portal database if the duplicate-document check needs to be race-proof; Business Central is the final guard.
