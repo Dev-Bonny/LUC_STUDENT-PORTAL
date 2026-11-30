@@ -132,3 +132,12 @@ Miilestone 4:
 - AdminController is protected with [Authorize(Roles = AppRoles.Admin)]. The Admin menu link is shown only to admins, but the attribute is the real protection.
 - Accounts created before Step 6 have no role (the Step 5 test account).
 - Manual tests: anonymous user is sent to login with a returnUrl; no-role and Student accounts get Access Denied on /Admin; the admin account opens it and returns there after login. Edit this line if any check behaved differently.
+
+## Milestone 5 progress (Step 1)
+
+- Plan: 1 submission table, 2 view model and lookups, 3 service and controller, 4 form page, 5 status page and history. Milestone 5 saves submissions only. Sending to Business Central is Milestone 6.
+- Decisions: dropdown lists (programmes, countries) sit behind an IRegistrationLookups interface with a temporary fixed-list implementation; the BC-backed one arrives in Milestone 6. Academic year comes from configuration (Registration:AcademicYear). A required consent confirmation is stored with its timestamp. One submission per account (unique index on UserId); the filtered index from Milestone 2 is deferred until BC status syncs back. Enums are stored as text. Column lengths mirror the Business Central fields, so the registration email limit is 80 characters.
+- Added Data/RegistrationEnums.cs (Gender, IdDocumentType, Intake, StudyMode match the BC enum names; SubmissionStatus is portal-only) and Data/RegistrationSubmission.cs.
+- ApplicationDbContext: added DbSet, unique index on UserId, index on Status, foreign key to AspNetUsers with Restrict delete, string conversions for enums, BC-matching lengths. base.OnModelCreating stays first.
+- Migration AddRegistrationSubmissions applied. RegisterViewModel email limit changed from 256 to 80.
+- Open issue: an erase-my-data process is needed for the Data Protection Act (user deletion is restricted while a submission exists). ID number is stored in the portal database; consider column encryption and never log it.
