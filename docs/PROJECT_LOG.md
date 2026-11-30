@@ -141,3 +141,12 @@ Miilestone 4:
 - ApplicationDbContext: added DbSet, unique index on UserId, index on Status, foreign key to AspNetUsers with Restrict delete, string conversions for enums, BC-matching lengths. base.OnModelCreating stays first.
 - Migration AddRegistrationSubmissions applied. RegisterViewModel email limit changed from 256 to 80.
 - Open issue: an erase-my-data process is needed for the Data Protection Act (user deletion is restricted while a submission exists). ID number is stored in the portal database; consider column encryption and never log it.
+
+## Milestone 5 progress (Step 2)
+
+- Added Services/ folder: PhoneNumbers (normalises Kenyan mobiles to +254..., accepts other numbers only in international format), EnumOptions (dropdown items from enums, hiding NotSet, using [Display] text), IRegistrationLookups with LookupItem and a temporary StaticRegistrationLookups (programmes BSC-CS and BCOM; countries KEN, UGA, TZA, RWA), and RegistrationOptions.
+- Registration:AcademicYear setting added to appsettings.json (2026/2027) and bound with the options pattern. IRegistrationLookups registered as scoped in Program.cs.
+- Added Models/RegistrationFormViewModel. Email is not on the form (taken from the account). Simple rules use data annotations; cross-field rules (date of birth 16-80 years, ID number format by document type, phone format, enum choices, consent) are in Validate(). Cross-field rules may only appear after the simple rules pass.
+- The existence of programme and country codes is checked in the service (Step 3), because that check is asynchronous and dropdown values can be forged.
+- RegistrationEnums.cs: added [Display] names. The DocumentType property avoids the name IdDocumentType to keep the compiler unambiguous.
+- Open issues: BC currently holds only country KEN (add the others before the real sync in Milestone 6). BC license date filter only allows months 11, 12, 01, 02, so test dates of birth must fall in those months when syncing.

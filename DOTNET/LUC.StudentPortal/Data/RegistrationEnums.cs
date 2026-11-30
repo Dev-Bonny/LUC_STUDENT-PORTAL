@@ -1,7 +1,10 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace LUC.StudentPortal.Data;
 
-// The names below must match the Business Central enum value names exactly,
-// because the API accepts and returns them by name.
+// The enum value names must match the Business Central enum value names exactly,
+// because the API accepts and returns them by name. [Display] only changes what
+// the person sees in the dropdown.
 
 public enum Gender
 {
@@ -13,7 +16,7 @@ public enum Gender
 public enum IdDocumentType
 {
     NotSet = 0,
-    NationalID = 1,
+    [Display(Name = "National ID")] NationalID = 1,
     Passport = 2
 }
 
@@ -28,10 +31,10 @@ public enum Intake
 public enum StudyMode
 {
     NotSet = 0,
-    FullTime = 1,
-    PartTime = 2,
+    [Display(Name = "Full-time")] FullTime = 1,
+    [Display(Name = "Part-time")] PartTime = 2,
     Evening = 3,
-    Distance = 4
+    [Display(Name = "Distance / e-learning")] Distance = 4
 }
 
 public enum SubmissionStatus

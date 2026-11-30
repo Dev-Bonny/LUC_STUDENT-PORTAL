@@ -1,6 +1,7 @@
 using LUC.StudentPortal.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using LUC.StudentPortal.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +36,10 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
+builder.Services.Configure<RegistrationOptions>(
+    builder.Configuration.GetSection(RegistrationOptions.SectionName));
+
+builder.Services.AddScoped<IRegistrationLookups, StaticRegistrationLookups>();
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
