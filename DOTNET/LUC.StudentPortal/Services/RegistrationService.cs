@@ -72,9 +72,11 @@ public class RegistrationService : IRegistrationService
         var submission = new RegistrationSubmission
         {
             UserId = userId,
-            FirstName = form.FirstName.Trim(),
-            MiddleName = Clean(form.MiddleName),
-            LastName = form.LastName.Trim(),
+            FirstName = NameFormatting.ToTitleCase(form.FirstName),
+            MiddleName = string.IsNullOrWhiteSpace(form.MiddleName)
+                ? null
+                : NameFormatting.ToTitleCase(form.MiddleName),
+            LastName = NameFormatting.ToTitleCase(form.LastName),
             DateOfBirth = form.DateOfBirth.Value,
             Gender = form.Gender ?? Gender.NotSet,
             NationalityCode = form.NationalityCode,

@@ -1,0 +1,58 @@
+@using LUC.StudentPortal.Data
+@model RegistrationStatusViewModel
+@{
+    ViewData["Title"] = "My registration";
+
+    var (badge, text) = Model.Status switch
+    {
+        SubmissionStatus.Submitted    => ("bg-secondary", "Received"),
+        SubmissionStatus.Syncing      => ("bg-info text-dark", "Being passed to the registry"),
+        SubmissionStatus.RetryPending => ("bg-warning text-dark", "Delayed, we will try again automatically"),
+        SubmissionStatus.Synced       => ("bg-success", "Passed to the registry"),
+        SubmissionStatus.Failed       => ("bg-danger", "Please contact the registry"),
+        _                             => ("bg-secondary", Model.Status.ToString())
+    };
+}
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success" role="alert">@success</div>
+}
+
+<h1 class="h3 mb-3">My registration</h1>
+
+<div class="card">
+    <div class="card-body">
+        <p>Status: <span class="badge @badge">@text</span></p>
+
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Name</dt>
+            <dd class="col-sm-8">@Model.FullName</dd>
+
+            <dt class="col-sm-4">Programme</dt>
+            <dd class="col-sm-8">@Model.ProgrammeCode</dd>
+
+            <dt class="col-sm-4">Intake</dt>
+            <dd class="col-sm-8">@Model.Intake @Model.AcademicYear</dd>
+
+            <dt class="col-sm-4">Submitted</dt>
+            <dd class="col-sm-8">@Model.SubmittedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</dd>
+
+            <dt class="col-sm-4">Student number</dt>
+            <dd class="col-sm-8">
+                @if (string.IsNullOrEmpty(Model.StudentNumber))
+                {
+                    <span class="text-muted">Assigned once the registry has recorded your registration.</span>
+                }
+                else
+                {
+                    @Model.StudentNumber
+                }
+            </dd>
+        </dl>
+    </div>
+</div>
+
+<p class="text-muted mt-3">
+    The registry verifies your details before you become an active student.
+</p>

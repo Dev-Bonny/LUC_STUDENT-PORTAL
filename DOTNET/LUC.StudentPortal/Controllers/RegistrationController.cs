@@ -80,7 +80,8 @@ public class RegistrationController : Controller
             return RedirectToAction(nameof(Create));
 
         var model = new RegistrationStatusViewModel(
-            $"{s.FirstName} {s.LastName}", s.ProgrammeCode, s.Intake,
+            $"{NameFormatting.ToTitleCase(s.FirstName)} {NameFormatting.ToTitleCase(s.LastName)}",
+            s.ProgrammeCode, s.Intake,
             s.AcademicYear, s.Status, s.StudentNumber, s.CreatedAtUtc);
 
         return View(model);

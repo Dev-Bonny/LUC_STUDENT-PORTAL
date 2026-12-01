@@ -10,23 +10,20 @@ namespace LUC.StudentPortal.Models;
 
 public class RegistrationFormViewModel : IValidatableObject
 {
-    private const string NamePattern = @"^\p{L}[\p{L} '’\-]*$";
+    private const string NamePattern = @"^\p{L}[\p{L}\p{M} '’\-]*$";
     private const string NameMessage = "Use letters, spaces, hyphens and apostrophes only.";
 
     [Required(ErrorMessage = "Enter your first name.")]
     [StringLength(50)]
-    [RegularExpression(NamePattern, ErrorMessage = NameMessage)]
     [Display(Name = "First name")]
     public string FirstName { get; set; } = string.Empty;
 
     [StringLength(50)]
-    [RegularExpression(NamePattern, ErrorMessage = NameMessage)]
     [Display(Name = "Middle name (optional)")]
     public string? MiddleName { get; set; }
 
     [Required(ErrorMessage = "Enter your last name.")]
     [StringLength(50)]
-    [RegularExpression(NamePattern, ErrorMessage = NameMessage)]
     [Display(Name = "Last name")]
     public string LastName { get; set; } = string.Empty;
 
@@ -106,6 +103,15 @@ public class RegistrationFormViewModel : IValidatableObject
     public List<SelectListItem> StudyModes { get; set; } = new();
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        if (HasInvalidName(FirstName))
+            yield return new ValidationResult(NameMessage, new[] { nameof(FirstName) });
+
+        if (HasInvalidName(MiddleName))
+            yield return new ValidationResult(NameMessage, new[] { nameof(MiddleName) });
+
+        if (HasInvalidName(LastName))
+            yield return new ValidationResult(NameMessage, new[] { nameof(LastName) });
+
         if (DateOfBirth is { } dob)
         {
             var today = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -155,4 +161,8 @@ public class RegistrationFormViewModel : IValidatableObject
     // True only for a real enum value other than the NotSet placeholder (0).
     private static bool IsChosen<T>(T? value) where T : struct, Enum =>
         value is { } v && Enum.IsDefined(v) && Convert.ToInt32(v) != 0;
+
+    private static bool HasInvalidName(string? value) =>
+        !string.IsNullOrWhiteSpace(value)
+        && !Regex.IsMatch(value.Trim(), NamePattern);
 }

@@ -40,6 +40,9 @@ builder.Services.Configure<RegistrationOptions>(
     builder.Configuration.GetSection(RegistrationOptions.SectionName));
 
 builder.Services.AddScoped<IRegistrationLookups, StaticRegistrationLookups>();
+
+builder.Services.AddScoped<IRegistrationService, RegistrationService>();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())

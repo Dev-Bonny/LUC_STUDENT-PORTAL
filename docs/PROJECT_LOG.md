@@ -161,3 +161,11 @@ Miilestone 4:
 - Added RegistrationController ([Authorize(Roles = Student)]): Create (GET/POST, post-redirect-get with TempData) and Status. The user ID comes from the login cookie, never the form.
 - Registered IRegistrationService in Program.cs.
 - Open issue: add a unique index on (IdDocumentType, IdNumber) in the portal database if the duplicate-document check needs to be race-proof; Business Central is the final guard.
+
+## Milestone 5 progress (Step 4)
+
+- Added Views/Registration/Create.cshtml (personal details, contact, programme, consent; email shown read-only from the account) and Status.cshtml (status badge in student-friendly wording, details, TempData success banner). Status never shows the ID number, phone or technical errors.
+- Added a My registration menu link for the Student role in Shared/_LoginPartial. It targets Status, which redirects to the form when there is no submission.
+- Browser validation covers simple rules; cross-field rules (ID format by document type, phone, age range, enum choices, consent) and lookup checks run on the server only. Dropdown values are re-checked in the service because browsers can post any value.
+- Manual tests: empty form, cross-field errors, valid submission with post-redirect-get, redirect back to status when already registered, duplicate identity document across accounts, Admin refused on the student form, and a forged programme value rejected. Edit this line if any check behaved differently.
+- Test data note: BC already holds test students from Milestone 3 (for example ID 23456789). Use different ID numbers for portal tests so the Milestone 6 sync does not hit the duplicate rule, and dates of birth in Nov-Feb for the BC license.

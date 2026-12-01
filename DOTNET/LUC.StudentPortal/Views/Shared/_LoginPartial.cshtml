@@ -5,6 +5,12 @@
 <ul class="navbar-nav">
     @if (SignInManager.IsSignedIn(User))
     {
+        @if (User.IsInRole(AppRoles.Student))
+            {
+                <li class="nav-item">
+                    <a class="nav-link text-dark" asp-controller="Registration" asp-action="Status">My registration</a>
+                </li>
+            }
         @if (User.IsInRole(AppRoles.Admin))
             {
                 <li class="nav-item">

@@ -1,0 +1,127 @@
+@model RegistrationFormViewModel
+@{
+    ViewData["Title"] = "Student registration";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="h3 mb-1">Student registration</h1>
+        <p class="text-muted">Academic year @Model.AcademicYear</p>
+
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <h2 class="h5 mt-4">Personal details</h2>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="FirstName" class="form-label"></label>
+                    <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
+                    <span asp-validation-for="FirstName" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="MiddleName" class="form-label"></label>
+                    <input asp-for="MiddleName" class="form-control" autocomplete="additional-name" />
+                    <span asp-validation-for="MiddleName" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="LastName" class="form-label"></label>
+                    <input asp-for="LastName" class="form-control" autocomplete="family-name" />
+                    <span asp-validation-for="LastName" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="DateOfBirth" class="form-label"></label>
+                    <input asp-for="DateOfBirth" type="date" class="form-control" autocomplete="bday" />
+                    <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Gender" class="form-label"></label>
+                    <select asp-for="Gender" asp-items="Model.Genders" class="form-select">
+                        <option value="">Prefer not to say</option>
+                    </select>
+                    <span asp-validation-for="Gender" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="NationalityCode" class="form-label"></label>
+                    <select asp-for="NationalityCode" asp-items="Model.Countries" class="form-select">
+                        <option value="">Select...</option>
+                    </select>
+                    <span asp-validation-for="NationalityCode" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-5">
+                    <label asp-for="DocumentType" class="form-label"></label>
+                    <select asp-for="DocumentType" asp-items="Model.DocumentTypes" class="form-select">
+                        <option value="">Select...</option>
+                    </select>
+                    <span asp-validation-for="DocumentType" class="text-danger"></span>
+                </div>
+                <div class="col-md-7">
+                    <label asp-for="IdNumber" class="form-label"></label>
+                    <input asp-for="IdNumber" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="IdNumber" class="text-danger"></span>
+                </div>
+            </div>
+
+            <h2 class="h5 mt-4">Contact</h2>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Email address (from your account)</label>
+                    <input class="form-control" value="@Model.Email" disabled />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="PhoneNumber" class="form-label"></label>
+                    <input asp-for="PhoneNumber" class="form-control" autocomplete="tel" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="PostalAddress" class="form-label"></label>
+                    <input asp-for="PostalAddress" class="form-control" autocomplete="street-address" />
+                    <span asp-validation-for="PostalAddress" class="text-danger"></span>
+                </div>
+            </div>
+
+            <h2 class="h5 mt-4">Programme</h2>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="ProgrammeCode" class="form-label"></label>
+                    <select asp-for="ProgrammeCode" asp-items="Model.Programmes" class="form-select">
+                        <option value="">Select...</option>
+                    </select>
+                    <span asp-validation-for="ProgrammeCode" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Intake" class="form-label"></label>
+                    <select asp-for="Intake" asp-items="Model.Intakes" class="form-select">
+                        <option value="">Select...</option>
+                    </select>
+                    <span asp-validation-for="Intake" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="StudyMode" class="form-label"></label>
+                    <select asp-for="StudyMode" asp-items="Model.StudyModes" class="form-select">
+                        <option value="">Select...</option>
+                    </select>
+                    <span asp-validation-for="StudyMode" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="AdmissionReference" class="form-label"></label>
+                    <input asp-for="AdmissionReference" class="form-control" />
+                    <span asp-validation-for="AdmissionReference" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-check mt-4 mb-3">
+                <input asp-for="ConsentGiven" class="form-check-input" />
+                <label asp-for="ConsentGiven" class="form-check-label"></label>
+                <span asp-validation-for="ConsentGiven" class="text-danger d-block"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Submit registration</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
