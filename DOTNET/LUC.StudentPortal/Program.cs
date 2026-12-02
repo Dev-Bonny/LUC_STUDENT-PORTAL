@@ -2,6 +2,7 @@ using LUC.StudentPortal.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using LUC.StudentPortal.Services;
+using LUC.StudentPortal.Integration;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -42,6 +43,8 @@ builder.Services.Configure<RegistrationOptions>(
 builder.Services.AddScoped<IRegistrationLookups, StaticRegistrationLookups>();
 
 builder.Services.AddScoped<IRegistrationService, RegistrationService>();
+
+builder.Services.AddBusinessCentralIntegration(builder.Configuration);
 
 var app = builder.Build();
 

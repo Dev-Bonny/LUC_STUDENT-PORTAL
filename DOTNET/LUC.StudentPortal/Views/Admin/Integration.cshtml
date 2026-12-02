@@ -1,0 +1,20 @@
+@using LUC.StudentPortal.Integration
+@model BcConnectionStatus
+@{
+    ViewData["Title"] = "Business Central connection";
+}
+
+<h1 class="h3 mb-3">Business Central connection</h1>
+
+<div class="alert @(Model.Ok ? "alert-success" : "alert-danger")" role="alert">@Model.Message</div>
+
+<dl class="row">
+    <dt class="col-sm-3">HTTP status</dt>
+    <dd class="col-sm-9">@(Model.HttpStatus?.ToString() ?? "none")</dd>
+
+    <dt class="col-sm-3">Response time</dt>
+    <dd class="col-sm-9">@Model.ElapsedMs ms</dd>
+</dl>
+
+<a class="btn btn-outline-primary" asp-action="Integration">Check again</a>
+<a class="btn btn-link" asp-action="Index">Back</a>

@@ -8,8 +8,8 @@
 | 2 | Requirements and system design |  Completed |
 | 3 | Business Central development | Completed |
 | 4 | .NET foundation | Complete |
-| 5 | Student registration interface | Not started |
-| 6 | Business Central integration | Not started |
+| 5 | Student registration interface | Completed |
+| 6 | Business Central integration | On Progress |
 | 7 | Testing and refinement | Not started |
 | 8 | Documentation and future expansion | Not started |
 
@@ -183,3 +183,12 @@ Miilestone 4:
 - Privacy notice needs LUC to supply the retention period and the data protection officer contact.
 - Erase-my-data process still needed. Consider a unique index on (IdDocumentType, IdNumber) in the portal database.
 - HTTPS and production configuration before any real deployment.
+
+## Milestone 6 progress (Step 1)
+
+- Plan: 1 authentication, configuration and connection check; 2 integration client (create and look up students); 3 real lookups from BC; 4 sync flow with IntegrationAttempts; 5 background retry worker; 6 least-privilege service account and admin page for failed syncs.
+- Authentication decision: Windows authentication. OAuth/Entra is a cloud pattern and not configured here; Basic with a web service access key needs credential type NavUserPassword, but this server uses Windows, and changing it would change sign-in for everyone. If BusinessCentral:Username is set the app uses that named account (explicit credentials); otherwise it uses the identity of the running process (the developer in Development, the app pool identity under IIS).
+- Added Integration/ folder: BusinessCentralOptions (with startup validation: absolute URL, https unless loopback, company ID set, timeout 1-300 s), IBusinessCentralClient with CheckConnectionAsync, BusinessCentralClient, and BusinessCentralServiceExtensions (typed HttpClient with base address api/luc/registration/v1.0/companies({id})/ and the credential handler).
+- Admin/Integration page shows a connection check with messages that never include the response body.
+- Tested: connected (200); wrong port (could not reach); wrong company (404); wrong explicit credentials (401). Secrets overrides removed afterwards. Edit this line if any check behaved differently.
+- SECURITY OPEN ISSUE: until Step 6 the portal calls BC as the developer's own account, which has far more permission than the API needs. Create a dedicated least-privilege service account and permission set before any real use.
