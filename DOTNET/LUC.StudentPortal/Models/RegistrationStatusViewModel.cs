@@ -11,4 +11,5 @@ public record RegistrationStatusViewModel(
     string AcademicYear,
     SubmissionStatus Status,
     string? StudentNumber,
-    DateTime SubmittedAtUtc);
+    DateTime SubmittedAtUtc,
+    DateTime UpdatedAtUtc);

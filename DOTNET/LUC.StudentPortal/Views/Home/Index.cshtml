@@ -1,8 +1,28 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using LUC.StudentPortal.Data
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="text-center py-5">
+    <h1 class="display-5">Lakeside University College</h1>
+    <p class="lead">Student registration portal</p>
+
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <p>Create an account to register as a student, or log in to check your registration.</p>
+        <a class="btn btn-primary me-2" asp-controller="Account" asp-action="Register">Create account</a>
+        <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Login">Log in</a>
+    }
+    else if (User.IsInRole(AppRoles.Student))
+    {
+        <a class="btn btn-primary" asp-controller="Registration" asp-action="Status">My registration</a>
+    }
+    else if (User.IsInRole(AppRoles.Admin))
+    {
+        <a class="btn btn-primary" asp-controller="Admin" asp-action="Index">Administration</a>
+    }
+    else
+    {
+        <p class="text-muted">Your account does not have access to any portal services yet.</p>
+    }
 </div>

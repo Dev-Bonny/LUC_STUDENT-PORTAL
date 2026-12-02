@@ -169,3 +169,17 @@ Miilestone 4:
 - Browser validation covers simple rules; cross-field rules (ID format by document type, phone, age range, enum choices, consent) and lookup checks run on the server only. Dropdown values are re-checked in the service because browsers can post any value.
 - Manual tests: empty form, cross-field errors, valid submission with post-redirect-get, redirect back to status when already registered, duplicate identity document across accounts, Admin refused on the student form, and a forged programme value rejected. Edit this line if any check behaved differently.
 - Test data note: BC already holds test students from Milestone 3 (for example ID 23456789). Use different ID numbers for portal tests so the Milestone 6 sync does not hit the duplicate rule, and dates of birth in Nov-Feb for the BC license.
+
+## Milestone 5 progress (Step 5) and milestone review
+
+- Home page now shows the right call to action for anonymous users, Students, Admins and role-less accounts. Privacy notice drafted (retention period and contact left as placeholders for LUC) and linked from the consent box (new tab, rel=noopener). AccessDenied has a Back to home button. Status page shows Last updated. Layout branding changed to Lakeside University College; the stylesheet file name in _Layout was deliberately left alone.
+- FR-09 history: with one submission per account and no sync, the only history is the single entry with its dates. A real timeline needs the IntegrationAttempts table (Milestone 6).
+- Review: students only ever reach their own submission because the user ID comes from the login cookie and no ID appears in any URL. Logging reviewed with git grep: IDs only.
+- Milestone 5 complete.
+
+## Open issues (additions)
+
+- FR-02 change-password page not built; password reset and email confirmation wait for a Notifications module (needs an email sender).
+- Privacy notice needs LUC to supply the retention period and the data protection officer contact.
+- Erase-my-data process still needed. Consider a unique index on (IdDocumentType, IdNumber) in the portal database.
+- HTTPS and production configuration before any real deployment.

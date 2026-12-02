@@ -38,6 +38,9 @@
             <dt class="col-sm-4">Submitted</dt>
             <dd class="col-sm-8">@Model.SubmittedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</dd>
 
+            <dt class="col-sm-4">Last updated</dt>
+            <dd class="col-sm-8">@Model.UpdatedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</dd>
+            
             <dt class="col-sm-4">Student number</dt>
             <dd class="col-sm-8">
                 @if (string.IsNullOrEmpty(Model.StudentNumber))

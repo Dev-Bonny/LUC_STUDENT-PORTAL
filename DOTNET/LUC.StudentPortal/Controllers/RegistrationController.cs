@@ -82,7 +82,7 @@ public class RegistrationController : Controller
         var model = new RegistrationStatusViewModel(
             $"{NameFormatting.ToTitleCase(s.FirstName)} {NameFormatting.ToTitleCase(s.LastName)}",
             s.ProgrammeCode, s.Intake,
-            s.AcademicYear, s.Status, s.StudentNumber, s.CreatedAtUtc);
+            s.AcademicYear, s.Status, s.StudentNumber, s.CreatedAtUtc, s.UpdatedAtUtc);
 
         return View(model);
     }

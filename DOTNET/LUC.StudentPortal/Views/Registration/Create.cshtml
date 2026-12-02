@@ -115,6 +115,9 @@
                 <input asp-for="ConsentGiven" class="form-check-input" />
                 <label asp-for="ConsentGiven" class="form-check-label"></label>
                 <span asp-validation-for="ConsentGiven" class="text-danger d-block"></span>
+                 <div class="form-text">
+                    Read our <a asp-controller="Home" asp-action="Privacy" target="_blank" rel="noopener">privacy notice</a>.
+                 </div>
             </div>
 
             <button type="submit" class="btn btn-primary">Submit registration</button>
