@@ -211,3 +211,14 @@ Miilestone 4:
 - The portal enforces open-for-registration by checking posted programme codes against the open list; BC does not block staff from assigning a closed programme.
 - Tested: dropdowns from BC, toggling Open for Registration in BC (visible after the cache expires or a restart), forged closed programme rejected, unavailable page when BC is unreachable on a cold start. The stale-fallback path will be tested with a fake client in Milestone 7.
 - Open issue: a persisted lookup snapshot would also cover a cold start while BC is down.
+
+## Milestone 6 progress (Step 4)
+
+- Added Data/IntegrationAttempt (one row per call to BC: operation, outcome, HTTP status, sanitised error, duration) with a Cascade link to its submission, and migration AddIntegrationAttempts. Admin-only data; never shown to students.
+- Added Services/RetryPolicy (max 6 attempts; delays 1 min, 5 min, 15 min, 1 h, 4 h; pure function for testing), ISubmissionSyncService and SubmissionSyncService.
+- State machine: Submitted/RetryPending -> Syncing (claimed with a single conditional UPDATE, so only one caller wins) -> Synced, RetryPending (temporary failure, attempts left), or Failed (permanent failure or retries exhausted).
+- Flow per attempt: look the submission up by GUID in BC; adopt the record if found; create only on NotFound; record attempts and the new state in one SaveChanges. After BC answers the save uses CancellationToken.None. A cancelled or crashed attempt is moved back to RetryPending so nothing is left in Syncing (stuck rows from a hard crash are recovered by the worker in Step 5).
+- RegistrationController now calls TrySyncQuicklyAsync after saving (10-second budget, never throws), so students usually see the result at once; slow or failing attempts are left for the retry worker.
+- Logs contain submission IDs, statuses and attempt numbers only.
+- DiagnosticsController gained /Diagnostics/Sync?id=. It stays until the worker exists and is deleted at the end of Step 5.
+- Tested: happy path (Lookup NotFound then Create 201, Synced, 1 attempt); temporary failure then manual retry (RetryPending then Synced, 2 attempts); adoption of an existing BC record (Lookup Success, no Create, same student number, no duplicate in BC); permanent failure from BC's duplicate-identity rule (Failed, 400). Edit this line if any check behaved differently. Test students deleted from BC afterwards.

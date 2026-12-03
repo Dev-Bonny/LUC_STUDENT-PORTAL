@@ -12,6 +12,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<RegistrationSubmission> RegistrationSubmissions => Set<RegistrationSubmission>();
 
+        public DbSet<IntegrationAttempt> IntegrationAttempts => Set<IntegrationAttempt>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -49,5 +51,20 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(s => s.StudyMode).HasConversion<string>().HasMaxLength(20);
             entity.Property(s => s.Status).HasConversion<string>().HasMaxLength(20);
         });
+
+        builder.Entity<IntegrationAttempt>(entity =>
+            {
+                entity.HasIndex(a => a.SubmissionId);
+
+                // Attempt logs belong to their submission and go with it.
+                entity.HasOne(a => a.Submission)
+                    .WithMany()
+                    .HasForeignKey(a => a.SubmissionId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.Property(a => a.Operation).HasMaxLength(20);
+                entity.Property(a => a.Outcome).HasMaxLength(20);
+                entity.Property(a => a.ErrorSummary).HasMaxLength(500);
+            });
     }
 }
