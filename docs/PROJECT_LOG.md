@@ -192,3 +192,12 @@ Miilestone 4:
 - Admin/Integration page shows a connection check with messages that never include the response body.
 - Tested: connected (200); wrong port (could not reach); wrong company (404); wrong explicit credentials (401). Secrets overrides removed afterwards. Edit this line if any check behaved differently.
 - SECURITY OPEN ISSUE: until Step 6 the portal calls BC as the developer's own account, which has far more permission than the API needs. Create a dedicated least-privilege service account and permission set before any real use.
+
+## Milestone 6 progress (Step 2)
+
+- Added Integration/BcResult (outcomes: Success, NotFound, TemporaryFailure, PermanentFailure), BcDtos (BcStudentRequest, BcStudent, BcList, error envelope) and BcStudentMapper. The request never contains studentNumber, status, admissionDate or yearOfStudy: BC owns them.
+- Client: FindStudentBySubmissionAsync (GET students?$filter=portalSubmissionId eq {guid}) and CreateStudentAsync (POST students). JSON options: camelCase, enums as text, nulls omitted, UTC timestamps marked as UTC.
+- Classification: 400/409/422 are permanent (BC refused the data). Everything else non-2xx, network errors, timeouts and unreadable responses are temporary. 401/403/404 are deliberately temporary because they indicate portal configuration problems, so a fixed setting lets the submission succeed without the student re-entering data. If POST succeeds in BC but the answer is lost, the retry finds the record by submission GUID and adopts it.
+- Error text kept for admins is BC's error code and message capped at 300 characters, never the request body, and is never shown to students. Our AL messages contain no personal data; platform messages could echo a value.
+- TEMPORARY: Controllers/DiagnosticsController (admin only, Development only, creates data from GET). Delete at the end of Step 4.
+- Tested through the diagnostics tool: create (201, student number returned). Deleted the diagnostic students in BC afterwards.

@@ -1,10 +1,20 @@
 using System.Diagnostics;
 using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using LUC.StudentPortal.Data;
 
 namespace LUC.StudentPortal.Integration;
 
 public class BusinessCentralClient : IBusinessCentralClient
 {
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        Converters = { new JsonStringEnumConverter() }
+    };
+
     private readonly HttpClient _http;
     private readonly ILogger<BusinessCentralClient> _logger;
 
@@ -13,6 +23,8 @@ public class BusinessCentralClient : IBusinessCentralClient
         _http = http;
         _logger = logger;
     }
+
+    // ---------- Connection check (Step 1) ----------
 
     public async Task<BcConnectionStatus> CheckConnectionAsync(CancellationToken cancellationToken = default)
     {
@@ -39,6 +51,100 @@ public class BusinessCentralClient : IBusinessCentralClient
         {
             return new(false, null, "Business Central did not answer in time.", timer.ElapsedMilliseconds);
         }
+    }
+
+    // ---------- Students (Step 2) ----------
+
+    public Task<BcResult<BcStudent>> FindStudentBySubmissionAsync(
+        Guid submissionId, CancellationToken cancellationToken = default) =>
+        ExecuteAsync<BcStudent>(
+            () => _http.GetAsync($"students?$filter=portalSubmissionId eq {submissionId}", cancellationToken),
+            async response =>
+            {
+                var list = await response.Content.ReadFromJsonAsync<BcList<BcStudent>>(Json, cancellationToken);
+                var student = list?.Value.FirstOrDefault();
+                return student is null
+                    ? BcResult<BcStudent>.NotFound((int)response.StatusCode)
+                    : BcResult<BcStudent>.Ok(student, (int)response.StatusCode);
+            },
+            cancellationToken);
+
+    public Task<BcResult<BcStudent>> CreateStudentAsync(
+        RegistrationSubmission submission, CancellationToken cancellationToken = default) =>
+        ExecuteAsync<BcStudent>(
+            () => _http.PostAsJsonAsync("students", BcStudentMapper.ToRequest(submission), Json, cancellationToken),
+            async response =>
+            {
+                var created = await response.Content.ReadFromJsonAsync<BcStudent>(Json, cancellationToken);
+                // BC may have saved the student even if we cannot read the answer.
+                // Reporting a temporary failure is safe: the retry looks the student up first.
+                return created is null || created.Id == Guid.Empty
+                    ? BcResult<BcStudent>.Temporary((int)response.StatusCode,
+                        "Business Central returned a response the portal could not read.")
+                    : BcResult<BcStudent>.Ok(created, (int)response.StatusCode);
+            },
+            cancellationToken);
+
+    // ---------- Shared plumbing ----------
+
+    private async Task<BcResult<T>> ExecuteAsync<T>(
+        Func<Task<HttpResponseMessage>> send,
+        Func<HttpResponseMessage, Task<BcResult<T>>> onSuccess,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var response = await send();
+            return response.IsSuccessStatusCode
+                ? await onSuccess(response)
+                : await FailureAsync<T>(response, cancellationToken);
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogWarning(ex, "Could not reach Business Central");
+            return BcResult<T>.Temporary(null, "Could not reach Business Central.");
+        }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return BcResult<T>.Temporary(null, "Business Central did not answer in time.");
+        }
+        catch (JsonException ex)
+        {
+            _logger.LogWarning(ex, "Business Central returned JSON the portal could not read");
+            return BcResult<T>.Temporary(null, "Business Central returned a response the portal could not read.");
+        }
+    }
+
+    private async Task<BcResult<T>> FailureAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        var status = (int)response.StatusCode;
+        var message = $"HTTP {status}: {await ReadErrorAsync(response, cancellationToken)}";
+
+        _logger.LogWarning("Business Central call failed with HTTP {StatusCode}", status);
+
+        // 400, 409 and 422 mean BC understood the request and refused the data itself.
+        // Everything else (including 401, 403 and 404, which point at our own
+        // configuration) is worth retrying.
+        return status is 400 or 409 or 422
+            ? BcResult<T>.Permanent(status, message)
+            : BcResult<T>.Temporary(status, message);
+    }
+
+    private static async Task<string> ReadErrorAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var envelope = await response.Content.ReadFromJsonAsync<BcErrorEnvelope>(Json, cancellationToken);
+            if (envelope?.Error is { } error)
+            {
+                var text = $"{error.Code}: {error.Message}";
+                return text.Length <= 300 ? text : text[..300];
+            }
+        }
+        catch (JsonException) { }
+        catch (NotSupportedException) { }
+
+        return response.ReasonPhrase ?? "No details.";
     }
 
     private static string Describe(HttpStatusCode status) => status switch
