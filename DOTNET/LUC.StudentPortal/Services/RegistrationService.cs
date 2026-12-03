@@ -47,11 +47,21 @@ public class RegistrationService : IRegistrationService
 
         var errors = new List<RegistrationError>();
 
-        var programmes = await _lookups.GetProgrammesAsync(cancellationToken);
+        IReadOnlyList<LookupItem> programmes;
+        IReadOnlyList<LookupItem> countries;
+        try
+        {
+            programmes = await _lookups.GetProgrammesAsync(cancellationToken);
+            countries = await _lookups.GetCountriesAsync(cancellationToken);
+        }
+        catch (LookupUnavailableException)
+        {
+            return Fail(null, "Registration is temporarily unavailable. Please try again in a few minutes.");
+        }
+
         if (!programmes.Any(p => p.Code == form.ProgrammeCode))
             errors.Add(new(nameof(form.ProgrammeCode), "Select a programme from the list."));
 
-        var countries = await _lookups.GetCountriesAsync(cancellationToken);
         if (!countries.Any(c => c.Code == form.NationalityCode))
             errors.Add(new(nameof(form.NationalityCode), "Select a nationality from the list."));
 

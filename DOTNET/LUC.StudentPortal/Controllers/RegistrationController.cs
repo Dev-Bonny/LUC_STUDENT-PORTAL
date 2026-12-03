@@ -37,8 +37,7 @@ public class RegistrationController : Controller
             return RedirectToAction(nameof(Status));
 
         var model = new RegistrationFormViewModel { NationalityCode = "KEN" };
-        await PopulateAsync(model, cancellationToken);
-        return View(model);
+        return await TryPopulateAsync(model, cancellationToken) ? View(model) : Unavailable();
     }
 
     [HttpPost]
@@ -67,8 +66,7 @@ public class RegistrationController : Controller
                 ModelState.AddModelError(error.Field ?? string.Empty, error.Message);
         }
 
-        await PopulateAsync(model, cancellationToken);
-        return View(model);
+        return await TryPopulateAsync(model, cancellationToken) ? View(model) : Unavailable();
     }
 
     [HttpGet]
@@ -80,25 +78,39 @@ public class RegistrationController : Controller
             return RedirectToAction(nameof(Create));
 
         var model = new RegistrationStatusViewModel(
-            $"{NameFormatting.ToTitleCase(s.FirstName)} {NameFormatting.ToTitleCase(s.LastName)}",
-            s.ProgrammeCode, s.Intake,
+            $"{s.FirstName} {s.LastName}", s.ProgrammeCode, s.Intake,
             s.AcademicYear, s.Status, s.StudentNumber, s.CreatedAtUtc, s.UpdatedAtUtc);
 
         return View(model);
     }
 
-    private async Task PopulateAsync(RegistrationFormViewModel model, CancellationToken cancellationToken)
+    private IActionResult Unavailable()
     {
-        var programmes = await _lookups.GetProgrammesAsync(cancellationToken);
-        var countries = await _lookups.GetCountriesAsync(cancellationToken);
+        Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        return View("Unavailable");
+    }
 
-        model.Programmes = programmes.Select(p => new SelectListItem($"{p.Name} ({p.Code})", p.Code)).ToList();
-        model.Countries = countries.Select(c => new SelectListItem(c.Name, c.Code)).ToList();
+    private async Task<bool> TryPopulateAsync(RegistrationFormViewModel model, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var programmes = await _lookups.GetProgrammesAsync(cancellationToken);
+            var countries = await _lookups.GetCountriesAsync(cancellationToken);
+
+            model.Programmes = programmes.Select(p => new SelectListItem($"{p.Name} ({p.Code})", p.Code)).ToList();
+            model.Countries = countries.Select(c => new SelectListItem(c.Name, c.Code)).ToList();
+        }
+        catch (LookupUnavailableException)
+        {
+            return false;
+        }
+
         model.Genders = EnumOptions.For<Gender>();
         model.DocumentTypes = EnumOptions.For<IdDocumentType>();
         model.Intakes = EnumOptions.For<Intake>();
         model.StudyModes = EnumOptions.For<StudyMode>();
         model.AcademicYear = _options.AcademicYear;
         model.Email = User.Identity?.Name ?? string.Empty;
+        return true;
     }
 }

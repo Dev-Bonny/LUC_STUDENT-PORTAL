@@ -13,4 +13,8 @@ public interface IBusinessCentralClient
 
     Task<BcResult<BcStudent>> CreateStudentAsync(
         RegistrationSubmission submission, CancellationToken cancellationToken = default);
+
+    Task<BcResult<List<BcProgramme>>> GetOpenProgrammesAsync(CancellationToken cancellationToken = default);
+
+    Task<BcResult<List<BcCountry>>> GetCountriesAsync(CancellationToken cancellationToken = default);
 }

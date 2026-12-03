@@ -40,7 +40,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.Configure<RegistrationOptions>(
     builder.Configuration.GetSection(RegistrationOptions.SectionName));
 
-builder.Services.AddScoped<IRegistrationLookups, StaticRegistrationLookups>();
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<IRegistrationLookups, BusinessCentralRegistrationLookups>();
 
 builder.Services.AddScoped<IRegistrationService, RegistrationService>();
 

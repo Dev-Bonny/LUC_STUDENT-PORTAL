@@ -201,3 +201,13 @@ Miilestone 4:
 - Error text kept for admins is BC's error code and message capped at 300 characters, never the request body, and is never shown to students. Our AL messages contain no personal data; platform messages could echo a value.
 - TEMPORARY: Controllers/DiagnosticsController (admin only, Development only, creates data from GET). Delete at the end of Step 4.
 - Tested through the diagnostics tool: create (201, student number returned). Deleted the diagnostic students in BC afterwards.
+
+## Milestone 6 progress (Step 3)
+
+- Added AL API page 50117 "LUC Country API" (read-only, entity set countries, code and name) on Country/Region, so the portal keeps a single base address, authentication path and contract. Countries added in the Lakeside company: UGA, TZA, RWA (three-letter codes, matching KEN). Object ID clash check run against libManagement.
+- Client: GetOpenProgrammesAsync (filter openForRegistration eq true) and GetCountriesAsync. DTOs BcProgramme and BcCountry.
+- Services/BusinessCentralRegistrationLookups replaces the static lists in Program.cs (AddMemoryCache). Policy: fresh copy for 10 minutes; if BC fails, use the last known good copy and recheck after 1 minute; if nothing was ever loaded, throw LookupUnavailableException. StaticRegistrationLookups is kept as a fake for Milestone 7 tests.
+- RegistrationService returns a temporary-unavailable error if lookups fail. RegistrationController uses TryPopulateAsync and returns a 503 Unavailable view. The static fallback was rejected on purpose because it could offer a programme that has since closed.
+- The portal enforces open-for-registration by checking posted programme codes against the open list; BC does not block staff from assigning a closed programme.
+- Tested: dropdowns from BC, toggling Open for Registration in BC (visible after the cache expires or a restart), forged closed programme rejected, unavailable page when BC is unreachable on a cold start. The stale-fallback path will be tested with a fake client in Milestone 7.
+- Open issue: a persisted lookup snapshot would also cover a cold start while BC is down.

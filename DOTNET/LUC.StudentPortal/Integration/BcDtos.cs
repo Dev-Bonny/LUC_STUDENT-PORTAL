@@ -35,6 +35,23 @@ public record BcStudent
     public Guid? PortalSubmissionId { get; init; }
 }
 
+public record BcProgramme
+{
+    public Guid Id { get; init; }
+    public string Code { get; init; } = string.Empty;
+    public string Name { get; init; } = string.Empty;
+    public string? Department { get; init; }
+    public string? Faculty { get; init; }
+    public bool OpenForRegistration { get; init; }
+}
+
+public record BcCountry
+{
+    public Guid Id { get; init; }
+    public string Code { get; init; } = string.Empty;
+    public string Name { get; init; } = string.Empty;
+}
+
 // OData wraps lists as { "value": [ ... ] }
 public record BcList<T>
 {

@@ -85,6 +85,32 @@ public class BusinessCentralClient : IBusinessCentralClient
             },
             cancellationToken);
 
+    public Task<BcResult<List<BcProgramme>>> GetOpenProgrammesAsync(CancellationToken cancellationToken = default) =>
+    ExecuteAsync<List<BcProgramme>>(
+        () => _http.GetAsync("programmes?$filter=openForRegistration eq true", cancellationToken),
+        async response =>
+        {
+            var list = await response.Content.ReadFromJsonAsync<BcList<BcProgramme>>(Json, cancellationToken);
+            return list is null
+                ? BcResult<List<BcProgramme>>.Temporary((int)response.StatusCode,
+                    "Business Central returned a response the portal could not read.")
+                : BcResult<List<BcProgramme>>.Ok(list.Value, (int)response.StatusCode);
+        },
+        cancellationToken);
+
+    public Task<BcResult<List<BcCountry>>> GetCountriesAsync(CancellationToken cancellationToken = default) =>
+        ExecuteAsync<List<BcCountry>>(
+            () => _http.GetAsync("countries", cancellationToken),
+            async response =>
+            {
+                var list = await response.Content.ReadFromJsonAsync<BcList<BcCountry>>(Json, cancellationToken);
+                return list is null
+                    ? BcResult<List<BcCountry>>.Temporary((int)response.StatusCode,
+                        "Business Central returned a response the portal could not read.")
+                    : BcResult<List<BcCountry>>.Ok(list.Value, (int)response.StatusCode);
+            },
+            cancellationToken);
+
     // ---------- Shared plumbing ----------
 
     private async Task<BcResult<T>> ExecuteAsync<T>(
