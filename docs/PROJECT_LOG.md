@@ -222,3 +222,13 @@ Miilestone 4:
 - Logs contain submission IDs, statuses and attempt numbers only.
 - DiagnosticsController gained /Diagnostics/Sync?id=. It stays until the worker exists and is deleted at the end of Step 5.
 - Tested: happy path (Lookup NotFound then Create 201, Synced, 1 attempt); temporary failure then manual retry (RetryPending then Synced, 2 attempts); adoption of an existing BC record (Lookup Success, no Create, same student number, no duplicate in BC); permanent failure from BC's duplicate-identity rule (Failed, 400). Edit this line if any check behaved differently. Test students deleted from BC afterwards.
+
+## Milestone 6 progress (Step 6)
+
+- Plan change: Step 6 is now the admin synchronisation page and the requeue action. The least-privilege service account becomes Step 7.
+- Added Models/AdminViewModels and AdminController actions: SyncIssues (counts per status plus every submission that is not Synced, Failed first, at most 200), Submission (details, masked ID number showing only the last 3 characters, BC's error text, attempt history) and Requeue (POST with anti-forgery token).
+- Requeue moves a submission from Failed to RetryPending only if it is still Failed (conditional UPDATE, so double clicks and stale pages are harmless), resets AttemptCount to 0 and makes it due now. The old attempt history is kept. The administrator's user ID is logged.
+- Admin pages never show phone, email, date of birth or the full ID number. BC's error text is printed with Razor encoding (never Html.Raw) because it is untrusted text, and appears only on admin pages, never on student pages.
+- Views: Admin/SyncIssues, Admin/Submission, Admin/_StatusBadge; link added on the admin home page.
+- Tested: Florence Waita's failed submission was visible with BC's reason and attempt history; requeue without fixing the cause failed again with new attempts; after fixing the cause and requeuing it became Synced and left the list; a student account got Access Denied. Edit this line if any check behaved differently.
+- Open issues: there is no screen to correct or resubmit a submission, so data errors must be fixed by registry staff in Business Central (candidate feature: correct and resubmit). A proper audit table for admin actions is a later hardening.

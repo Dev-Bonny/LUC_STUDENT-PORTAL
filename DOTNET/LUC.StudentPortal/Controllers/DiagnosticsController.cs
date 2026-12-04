@@ -2,6 +2,7 @@ using LUC.StudentPortal.Data;
 using LUC.StudentPortal.Integration;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using LUC.StudentPortal.Services;
 
 namespace LUC.StudentPortal.Controllers;
 
@@ -57,6 +58,18 @@ public class DiagnosticsController : Controller
 
         var result = await _businessCentral.CreateStudentAsync(sample, cancellationToken);
         return Content($"Submission ID: {sample.Id}\nID number used: {sample.IdNumber}\n{Format(result)}", "text/plain");
+    }
+
+        // /Diagnostics/Sync?id=<submission guid>
+    [HttpGet]
+    public async Task<IActionResult> Sync(
+        Guid id, [FromServices] ISubmissionSyncService sync, CancellationToken cancellationToken)
+    {
+        if (!_environment.IsDevelopment())
+            return NotFound();
+
+        await sync.SyncAsync(id, cancellationToken);
+        return Content("Sync attempt finished. Check the submission's status in the database.", "text/plain");
     }
 
     private static string Format(BcResult<BcStudent> result) =>

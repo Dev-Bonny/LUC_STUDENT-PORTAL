@@ -45,6 +45,13 @@ builder.Services.AddScoped<IRegistrationLookups, BusinessCentralRegistrationLook
 
 builder.Services.AddScoped<IRegistrationService, RegistrationService>();
 
+builder.Services.AddScoped<ISubmissionSyncService, SubmissionSyncService>();
+
+builder.Services.Configure<SyncWorkerOptions>(
+    builder.Configuration.GetSection(SyncWorkerOptions.SectionName)
+    );
+
+builder.Services.AddHostedService<SubmissionSyncWorker>();
 builder.Services.AddBusinessCentralIntegration(builder.Configuration);
 
 var app = builder.Build();

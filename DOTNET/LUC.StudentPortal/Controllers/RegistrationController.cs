@@ -16,10 +16,12 @@ public class RegistrationController : Controller
     private readonly IRegistrationLookups _lookups;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RegistrationOptions _options;
-
+    
+    private readonly ISubmissionSyncService _sync;
     public RegistrationController(
         IRegistrationService service,
         IRegistrationLookups lookups,
+        ISubmissionSyncService sync,
         UserManager<ApplicationUser> userManager,
         IOptions<RegistrationOptions> options)
     {
@@ -27,6 +29,7 @@ public class RegistrationController : Controller
         _lookups = lookups;
         _userManager = userManager;
         _options = options.Value;
+         _sync = sync;
     }
 
     [HttpGet]
@@ -54,10 +57,12 @@ public class RegistrationController : Controller
             var result = await _service.SubmitAsync(user.Id, user.Email!, model, cancellationToken);
 
             if (result.Succeeded)
-            {
-                TempData["Success"] = "Your registration has been received.";
-                return RedirectToAction(nameof(Status));
-            }
+                {
+                    // A quick first attempt, so the student usually sees the outcome straight away.
+                    await _sync.TrySyncQuicklyAsync(result.SubmissionId!.Value, cancellationToken);
+                    TempData["Success"] = "Your registration has been received.";
+                    return RedirectToAction(nameof(Status));
+                }
 
             if (result.AlreadySubmitted)
                 return RedirectToAction(nameof(Status));

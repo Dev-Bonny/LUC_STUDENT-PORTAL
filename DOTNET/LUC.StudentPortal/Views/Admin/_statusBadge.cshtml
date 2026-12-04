@@ -1,0 +1,13 @@
+@using LUC.StudentPortal.Data
+@model SubmissionStatus
+@{
+    var css = Model switch
+    {
+        SubmissionStatus.Synced => "bg-success",
+        SubmissionStatus.Failed => "bg-danger",
+        SubmissionStatus.RetryPending => "bg-warning text-dark",
+        SubmissionStatus.Syncing => "bg-info text-dark",
+        _ => "bg-secondary"
+    };
+}
+<span class="badge @css">@Model</span>

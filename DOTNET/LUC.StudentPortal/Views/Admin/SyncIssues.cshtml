@@ -1,0 +1,58 @@
+@model SyncIssuesViewModel
+@{
+    ViewData["Title"] = "Synchronisation";
+}
+
+<h1 class="h3 mb-3">Synchronisation with Business Central</h1>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    @foreach (var (status, count) in Model.Counts)
+    {
+        <div class="border rounded px-3 py-2">
+            <div class="small text-muted">@status</div>
+            <div class="h5 mb-0">@count</div>
+        </div>
+    }
+</div>
+
+@if (Model.Rows.Count == 0)
+{
+    <div class="alert alert-success" role="alert">Every submission has been passed to Business Central.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Programme</th>
+                    <th>Status</th>
+                    <th>Attempts</th>
+                    <th>Submitted</th>
+                    <th>Next retry</th>
+                    <th>Last error</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    var shortError = row.LastError is { Length: > 80 } ? row.LastError[..80] + "…" : row.LastError;
+                    <tr>
+                        <td>@row.StudentName</td>
+                        <td>@row.ProgrammeCode</td>
+                        <td><partial name="_StatusBadge" model="row.Status" /></td>
+                        <td>@row.AttemptCount</td>
+                        <td>@row.CreatedAtUtc.ToLocalTime().ToString("dd MMM HH:mm")</td>
+                        <td>@(row.NextRetryAtUtc?.ToLocalTime().ToString("dd MMM HH:mm") ?? "-")</td>
+                        <td class="small">@shortError</td>
+                        <td><a asp-action="Submission" asp-route-id="@row.Id">Details</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<a class="btn btn-link" asp-action="Index">Back</a>
