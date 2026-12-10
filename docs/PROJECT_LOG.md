@@ -232,3 +232,25 @@ Miilestone 4:
 - Views: Admin/SyncIssues, Admin/Submission, Admin/_StatusBadge; link added on the admin home page.
 - Tested: Florence Waita's failed submission was visible with BC's reason and attempt history; requeue without fixing the cause failed again with new attempts; after fixing the cause and requeuing it became Synced and left the list; a student account got Access Denied. Edit this line if any check behaved differently.
 - Open issues: there is no screen to correct or resubmit a submission, so data errors must be fixed by registry staff in Business Central (candidate feature: correct and resubmit). A proper audit table for admin actions is a later hardening.
+
+- Codeunit 7233 (Master Data Management, a platform hook that runs on every insert) cannot be referenced from AL: by name the compiler says it is missing (AL0185), by ID it refuses (AL0653). Its Execute permission is therefore granted by a tenant permission set created in Business Central, LUC PORTAL EXTRA (Codeunit 7233, Execute), assigned to LUC_PortalSvc alongside LUC PORTAL API. An installation checklist must include creating it.
+- Business Central reports a missing permission as HTTP 403 (Internal_ServerError), so no change to the client's classification was needed (Part F skipped).
+- Hardening candidate: the service account can read whole student records through the student API. A narrow read-only lookup page exposing only id, studentNumber, status and portalSubmissionId would reduce what a compromised portal could read.
+
+## Milestone 6 progress (Step 7) and milestone review
+
+- Created a local Windows account LUC_PortalSvc (member of Users only, password never expires, cannot change it) and a Business Central user DESKTOP-OQMG0BP\LUC_PortalSvc holding only the permission set LUC PORTAL API.
+- AL permission set 50120 "LUC PORTAL API" (AL/src/PermissionSets): execute on the three API pages; student table Read and Insert only; Read on programme, setup and country tables; the number-series permissions needed to assign a student number (final list found by testing, see the file). No delete, no modify on students.
+- Method: start from a reasoned set, call the API as the service account from PowerShell, add each permission BC names in its denial, republish, repeat. Negative test: the standard customers and vendors endpoints are refused for this account.
+- The portal uses the account through user secrets (BusinessCentral:Domain, Username, Password). Under IIS, run the app pool as this account and remove those secrets. In Development the process still runs as the developer, and the explicit credentials are what BC sees.
+- Part F (only if BC reports permission denials as HTTP 400): messages containing "permission" are classified as temporary, so a permission mistake does not permanently fail students. Applied: edit this line (yes/no).
+- Tested: connection check as the service account, a full registration synced as the service account, standard customers and vendors refused, and (optional) removing Insert on LUC Student made creates fail visibly on the admin page until restored.
+- Milestone 6 review: FR-06 (send to BC), FR-07 (store BC id and student number), FR-08 (duplicates: lookup by submission GUID, BC-side checks), FR-10 (failures logged and retried by the worker) and FR-12 (admin visibility and requeue) are covered. NFR-02 (credentials never in the browser or Git), NFR-05 (a BC outage loses nothing), NFR-06 (BC code only in Integration/) and NFR-07 (attempts logged) are met.
+- Milestone 6 complete.
+
+## Open issues (additions)
+
+- No screen to correct and resubmit a failed submission (candidate feature).
+- Audit table for admin actions (requeue is currently only a log line).
+- A persisted lookup snapshot would cover a cold start while BC is down.
+- Delete the Perm Check and other test students from BC before demonstrating the system.

@@ -148,10 +148,12 @@ public class BusinessCentralClient : IBusinessCentralClient
 
         _logger.LogWarning("Business Central call failed with HTTP {StatusCode}", status);
 
-        // 400, 409 and 422 mean BC understood the request and refused the data itself.
-        // Everything else (including 401, 403 and 404, which point at our own
-        // configuration) is worth retrying.
-        return status is 400 or 409 or 422
+                // A missing permission is a problem with the portal's own setup, not with the
+        // student's data, so it is worth retrying after an administrator fixes it.
+        var isPermissionProblem =
+            message.Contains("permission", StringComparison.OrdinalIgnoreCase);
+
+        return status is 400 or 409 or 422 && !isPermissionProblem
             ? BcResult<T>.Permanent(status, message)
             : BcResult<T>.Temporary(status, message);
     }
