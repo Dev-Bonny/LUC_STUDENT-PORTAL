@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="LUC.StudentPortal.Tests/LUC.StudentPortal.Tests.csproj" />
   <Project Path="LUC.StudentPortal/LUC.StudentPortal.csproj" />
 </Solution>
