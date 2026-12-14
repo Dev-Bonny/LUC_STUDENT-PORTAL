@@ -27,6 +27,9 @@ public static class PhoneNumbers
             return true;
         }
 
+        if (cleaned.StartsWith("+254", StringComparison.Ordinal))
+            return false;
+
         if (International.IsMatch(cleaned))
         {
             normalized = cleaned;
